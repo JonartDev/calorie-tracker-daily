@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Calorie Tracker · Daily</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .app {
+            max-width: 480px;
+            width: 100%;
+            background: white;
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 24px 20px 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        h1 span {
+            background: #eef2ff;
+            color: #4f46e5;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-left: auto;
+        }
+
+        .date-badge {
+            color: #64748b;
+            font-size: 15px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e9eef2;
+            padding-bottom: 12px;
+        }
+
+        .total-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            color: white;
+            border-radius: 28px;
+            padding: 22px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .total-label {
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .total-value {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .total-value small {
+            font-size: 18px;
+            font-weight: 400;
+            opacity: 0.7;
+            margin-left: 4px;
+        }
+
+        .input-section {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px 16px;
+            margin-bottom: 28px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            margin-left: 6px;
+        }
+
+        .field input,
+        .field select {
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 16px 18px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.15s;
+            width: 100%;
+            appearance: none;
+        }
+
+        .field select {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%234b5563" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 16px;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .preset-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .preset-row .field {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .preset-btn {
+            background: #e2e8f0;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 40px;
+            padding: 0 20px;
+            height: 58px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+
+        .preset-btn:active {
+            background: #cbd5e1;
+            transform: scale(0.97);
+        }
+
+        .add-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #4f46e5;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: #4338ca;
+        }
+
+        .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        .entries-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .entries-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #64748b;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .reset-btn:active {
+            background: #f1f5f9;
+        }
+
+        .food-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .food-item {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: 0.1s;
+        }
+
+        .food-item:active {
+            background: #fafbfc;
+        }
+
+        .food-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .food-name {
+            font-weight: 500;
+            font-size: 16px;
+            color: #0f172a;
+        }
+
+        .food-cal {
+            font-size: 14px;
+            color: #4f46e5;
+            font-weight: 600;
+            background: #eef2ff;
+            padding: 2px 10px;
+            border-radius: 30px;
+            align-self: flex-start;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            font-size: 22px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .delete-btn:active {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 15px;
+            padding: 36px 20px;
+            background: #f8fafc;
+            border-radius: 30px;
+            margin-top: 8px;
+        }
+
+        .custom-note {
+            font-size: 12px;
+            color: #64748b;
+            margin: 6px 0 0 8px;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #94a3b8;
+            text-align: center;
+            border-top: 1px dashed #d1d9e6;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <h1>
+            🍎 Calorie Log
+            <span>today</span>
+        </h1>
+        <div class="date-badge" id="currentDate"></div>
+
+        <!-- total display -->
+        <div class="total-card">
+            <span class="total-label">Total kcal</span>
+            <span class="total-value" id="totalCalories">0 <small>kcal</small></span>
+        </div>
+
+        <!-- input area with dropdown and preset saver -->
+        <div class="input-section">
+            <!-- Dropdown + save button row -->
+            <div class="preset-row">
+                <div class="field" style="margin-bottom: 0;">
+                    <label>⚡ Preset foods</label>
+                    <select id="foodSelect">
+                        <!-- options populated by JavaScript -->
+                    </select>
+                </div>
+                <button class="preset-btn" id="savePresetBtn">💾 Save</button>
+            </div>
+            <div class="custom-note">Select a preset or type your own below.</div>
+
+            <div class="field">
+                <label>📝 Food name</label>
+                <input type="text" id="foodName" placeholder="e.g. Banana" autocomplete="off">
+            </div>
+            <div class="field">
+                <label>⚡ Calories</label>
+                <input type="number" id="foodCalories" placeholder="120" min="0" step="1">
+            </div>
+
+            <button class="add-btn" id="addBtn">➕ Add to today's log</button>
+        </div>
+
+        <!-- entries list -->
+        <div class="entries-header">
+            <h2>📋 Today's foods</h2>
+            <button class="reset-btn" id="resetBtn">Clear all</button>
+        </div>
+
+        <ul class="food-list" id="foodList">
+            <!-- dynamic entries appear here -->
+        </ul>
+
+        <footer>
+            ⚡ saved in your browser — presets & entries stay until cleared
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            // ----- keys -----
+            const ENTRIES_KEY = 'calorieEntries';
+            const PRESETS_KEY = 'customFoodPresets';
+
+            // ----- default preset list (built‑in) -----
+            const DEFAULT_PRESETS = [
+                { name: 'Boiled egg', calories: 70 },
+                { name: 'Banana', calories: 105 },
+                { name: 'Rice (1 cup cooked)', calories: 200 },
+                { name: 'Galunggong (medium fried)', calories: 150 },
+                { name: 'Apple', calories: 95 },
+                { name: 'Chicken breast (100g)', calories: 165 },
+                { name: 'Bread (1 slice)', calories: 80 },
+                { name: 'Milk (1 cup)', calories: 120 },
+                { name: 'Orange', calories: 70 }
+            ];
+
+            // ----- load / save presets -----
+            function loadCustomPresets() {
+                const stored = localStorage.getItem(PRESETS_KEY);
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch (e) {
+                        return [];
+                    }
+                }
+                return [];
+            }
+
+            function saveCustomPresets(presets) {
+                localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+            }
+
+            // ----- combine default + custom presets (custom ones appear first) -----
+            function getAllPresets() {
+                const custom = loadCustomPresets();
+                // add a little marker for custom items? we'll add a star emoji
+                const markedCustom = custom.map(p => ({
+                    ...p,
+                    displayName: `⭐ ${p.name}`
+                }));
+                const markedDefault = DEFAULT_PRESETS.map(p => ({
+                    ...p,
+                    displayName: p.name
+                }));
+                return [...markedCustom, ...markedDefault];
+            }
+
+            // ----- populate dropdown -----
+            function populateDropdown() {
+                const select = document.getElementById('foodSelect');
+                const all = getAllPresets();
+                select.innerHTML = '<option value="">— Choose a preset —</option>';
+                all.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = `${p.name}|${p.calories}`;  // store raw name, not displayName
+                    opt.textContent = `${p.displayName} (${p.calories} kcal)`;
+                    select.appendChild(opt);
+                });
+            }
+
+            // ----- helpers for entries -----
+            function loadEntries() {
+                const stored = localStorage.getItem(ENTRIES_KEY);
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch (e) {
+                        return [];
+                    }
+                }
+                return [];
+            }
+
+            function saveEntries(entries) {
+                localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+            }
+
+            function render() {
+                const entries = loadEntries();
+                const listEl = document.getElementById('foodList');
+                const totalEl = document.getElementById('totalCalories');
+
+                const total = entries.reduce((sum, item) => sum + (Number(item.calories) || 0), 0);
+                totalEl.innerHTML = total + ' <small>kcal</small>';
+
+                listEl.innerHTML = '';
+
+                if (entries.length === 0) {
+                    listEl.innerHTML = '<div class="empty-message">✨ No foods yet — add your first meal</div>';
+                    return;
+                }
+
+                const sorted = [...entries].sort((a, b) => b.id - a.id);
+
+                sorted.forEach(entry => {
+                    const li = document.createElement('li');
+                    li.className = 'food-item';
+                    li.dataset.id = entry.id;
+
+                    li.innerHTML = `
+                    <div class="food-info">
+                        <span class="food-name">${escapeHtml(entry.name) || '?'}</span>
+                        <span class="food-cal">${Number(entry.calories) || 0} kcal</span>
+                    </div>
+                    <button class="delete-btn" aria-label="Delete" data-id="${entry.id}">✕</button>
+                `;
+
+                    const deleteBtn = li.querySelector('.delete-btn');
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteEntry(Number(deleteBtn.dataset.id));
+                    });
+
+                    listEl.appendChild(li);
+                });
+            }
+
+            function escapeHtml(unsafe) {
+                if (!unsafe) return '';
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function addEntry() {
+                const nameInput = document.getElementById('foodName');
+                const calInput = document.getElementById('foodCalories');
+
+                const name = nameInput.value.trim();
+                const calories = parseInt(calInput.value, 10);
+
+                if (!name) {
+                    alert('Please enter a food name.');
+                    nameInput.focus();
+                    return;
+                }
+                if (isNaN(calories) || calories <= 0) {
+                    alert('Calories must be a positive number.');
+                    calInput.focus();
+                    return;
+                }
+
+                const entries = loadEntries();
+                entries.push({ id: Date.now(), name, calories });
+                saveEntries(entries);
+
+                // clear inputs (keep dropdown as is)
+                nameInput.value = '';
+                calInput.value = '';
+                document.getElementById('foodSelect').value = '';
+                nameInput.focus();
+
+                render();
+            }
+
+            function deleteEntry(id) {
+                let entries = loadEntries();
+                entries = entries.filter(entry => entry.id !== id);
+                saveEntries(entries);
+                render();
+            }
+
+            function resetAll() {
+                if (loadEntries().length === 0) return;
+                if (confirm('Delete all foods for today?')) {
+                    localStorage.removeItem(ENTRIES_KEY);
+                    render();
+                }
+            }
+
+            // ----- save current input as a new preset -----
+            function savePreset() {
+                const nameInput = document.getElementById('foodName');
+                const calInput = document.getElementById('foodCalories');
+
+                const name = nameInput.value.trim();
+                const calories = parseInt(calInput.value, 10);
+
+                if (!name) {
+                    alert('Please enter a food name to save as preset.');
+                    nameInput.focus();
+                    return;
+                }
+                if (isNaN(calories) || calories <= 0) {
+                    alert('Calories must be a positive number.');
+                    calInput.focus();
+                    return;
+                }
+
+                const custom = loadCustomPresets();
+                // avoid exact duplicates? we'll let user decide, but we can warn
+                const exists = custom.some(p => p.name.toLowerCase() === name.toLowerCase() && p.calories === calories);
+                if (exists) {
+                    if (!confirm('A preset with this name and calories already exists. Add duplicate anyway?')) {
+                        return;
+                    }
+                }
+
+                custom.push({ name, calories });
+                saveCustomPresets(custom);
+                populateDropdown();  // refresh dropdown
+
+                // leave inputs as they are, user might want to add another similar
+                alert(`✅ "${name}" added to presets!`);
+            }
+
+            // ----- handle dropdown selection -----
+            function setupFoodSelect() {
+                const select = document.getElementById('foodSelect');
+                const nameInput = document.getElementById('foodName');
+                const calInput = document.getElementById('foodCalories');
+
+                select.addEventListener('change', function () {
+                    const value = this.value;
+                    if (value) {
+                        const parts = value.split('|');
+                        if (parts.length === 2) {
+                            nameInput.value = parts[0];
+                            calInput.value = parts[1];
+                        }
+                    }
+                });
+            }
+
+            // ----- date display -----
+            function displayTodaysDate() {
+                const now = new Date();
+                const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+                document.getElementById('currentDate').innerText = now.toLocaleDateString(undefined, options);
+            }
+
+            // ----- initialise everything -----
+            function init() {
+                displayTodaysDate();
+                populateDropdown();
+                render();
+                setupFoodSelect();
+
+                document.getElementById('addBtn').addEventListener('click', addEntry);
+                document.getElementById('savePresetBtn').addEventListener('click', savePreset);
+                document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+                // Enter key in inputs triggers addEntry (not savePreset)
+                ['foodName', 'foodCalories'].forEach(id => {
+                    document.getElementById(id).addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addEntry();
+                        }
+                    });
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+
+</html>
